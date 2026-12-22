@@ -175,6 +175,8 @@ test('missing IntersectionObserver never hides the page', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
   await expect(page.locator('h1')).toHaveCSS('opacity', '1');
   await expect(page.locator('[data-reveal]').last()).toHaveCSS('opacity', '1');
+  await expect(page.locator('#start video')).toHaveAttribute('poster', '/media/survey-loop.webp');
+  await expect(page.locator('#start video')).not.toHaveAttribute('src');
 });
 
 test('keyboard navigation exposes a skip link and closes the mobile menu with Escape', async ({ page, isMobile }) => {

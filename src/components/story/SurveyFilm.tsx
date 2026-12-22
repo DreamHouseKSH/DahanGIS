@@ -22,7 +22,8 @@ export default function SurveyFilm() {
 
   useEffect(() => {
     const video = player.current;
-    if (!video) return;
+    // Leave the static poster in place on browsers without viewport detection.
+    if (!video || typeof IntersectionObserver !== 'function') return;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     let inView = false;
