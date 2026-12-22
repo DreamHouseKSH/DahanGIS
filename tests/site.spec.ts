@@ -19,18 +19,23 @@ test('client-side round trips reveal headings and newly inserted content', async
   }
 });
 
+test('home directions show KakaoMap immediately without the illustration or switch', async ({ page }) => {
+  await page.goto('/#directions', { waitUntil: 'networkidle' });
+  const directions = page.locator('#directions');
+  await expect(directions.locator('#dg-kakao-map [data-mock-map]')).toBeVisible();
+  await expect(directions.locator('img[src*="gifc-map.svg"]')).toHaveCount(0);
+  await expect(directions.getByRole('button', { name: /약도 보기|카카오맵 보기/ })).toHaveCount(0);
+  await expect(directions.getByRole('link', { name: /카카오맵에서 열기/ })).toBeVisible();
+});
+
 test('Kakao SDK is initialized again after leaving and revisiting contact', async ({ page }) => {
   await page.goto('/contact/', { waitUntil: 'networkidle' });
   const map = page.locator('#dg-kakao-map');
   await expect(map).toHaveAttribute('data-status', 'ready');
   await expect(map).toHaveAttribute('data-mock-map-count', '1');
-  const plan = page.locator('.dg-location-plan');
-  await expect(plan).toBeVisible();
-  await page.getByRole('button', { name: '카카오맵 보기' }).click();
   await expect(map).toBeVisible();
-  await expect(plan).toBeHidden();
-  await page.getByRole('button', { name: '약도 보기' }).click();
-  await expect(plan).toBeVisible();
+  await expect(map.locator('[data-mock-map]')).toBeVisible();
+  await expect(page.locator('#directions .dg-location-plan, #directions button[aria-controls="dg-kakao-map"]')).toHaveCount(0);
   await navigate(page, '서비스');
   await expect(page).toHaveURL(/\/services\/$/);
   await navigate(page, '문의');
@@ -45,10 +50,8 @@ test('SDK failure keeps an accessible external map fallback', async ({ page }) =
   await expect(page.locator('#dg-kakao-map')).toHaveAttribute('data-status', 'error');
   await expect(page.getByRole('link', { name: /카카오맵에서 열기/ })).toHaveAttribute('href', /^https:\/\/map\.kakao\.com\/link\/map\//);
   await expect(page.getByRole('status')).toContainText('지도를 불러오지 못했습니다.');
-  const plan = page.locator('.dg-location-plan');
-  await plan.scrollIntoViewIfNeeded();
-  await expect(plan).toBeVisible();
-  await expect(plan).toHaveJSProperty('naturalWidth', 640);
+  await expect(page.getByRole('status')).toBeVisible();
+  await expect(page.locator('#directions .dg-location-plan')).toHaveCount(0);
 });
 
 test('wizard enforces required steps and announces selected chips', async ({ page }) => {
