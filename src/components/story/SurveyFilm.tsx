@@ -3,18 +3,28 @@
 import { useEffect, useRef, useState } from 'react';
 import styles from './SurveyFilm.module.css';
 
-function play(video: HTMLVideoElement) {
+const filmLabels = {
+  survey: '배경',
+  about: '다한의 작업실',
+  services: '공간정보 레이어',
+  why: '정사영상 검수',
+  process: '작업 과정',
+  contact: '연결되는 도시',
+} as const;
+
+type Film = keyof typeof filmLabels;
+
+function play(video: HTMLVideoElement, film: Film) {
   if (!video.hasAttribute('src')) {
-    video.src = window.matchMedia('(max-width: 640px)').matches
-      ? '/media/survey-loop-640.mp4'
-      : '/media/survey-loop-1280.mp4';
+    const width = window.matchMedia('(max-width: 640px)').matches ? 640 : 1280;
+    video.src = `/media/${film}-loop-${width}.mp4`;
   }
   video.muted = true;
   // Keep the poster and manual start available if the browser blocks autoplay.
   void video.play().catch(() => {});
 }
 
-export default function SurveyFilm() {
+export default function SurveyFilm({ film = 'survey' }: { film?: Film }) {
   const player = useRef<HTMLVideoElement>(null);
   const optedOut = useRef(false);
   const [playing, setPlaying] = useState(false);
@@ -29,7 +39,7 @@ export default function SurveyFilm() {
     let inView = false;
     optedOut.current = motion.matches || !!connection?.saveData;
     const sync = () => {
-      if (inView && !document.hidden && !optedOut.current) play(video);
+      if (inView && !document.hidden && !optedOut.current) play(video, film);
       else video.pause();
     };
     const preference = () => {
@@ -52,23 +62,24 @@ export default function SurveyFilm() {
       motion.removeEventListener('change', preference);
       video.pause();
     };
-  }, []);
+  }, [film]);
 
-  return <>
+  const content = <>
     <video ref={player} className={styles.film} muted loop playsInline preload="none"
-      poster="/media/survey-loop.webp" aria-hidden="true" tabIndex={-1}
+      poster={`/media/${film}-loop.webp`} aria-hidden="true" tabIndex={-1}
       onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)}
       onError={() => setAvailable(false)} />
     {available && <button type="button" className={styles.toggle}
-      aria-label={playing ? '배경 영상 일시정지' : '배경 영상 재생'}
+      aria-label={`${filmLabels[film]} 영상 ${playing ? '일시정지' : '재생'}`}
       onClick={() => {
         const video = player.current;
         if (!video) return;
         optedOut.current = !video.paused;
-        if (video.paused) play(video);
+        if (video.paused) play(video, film);
         else video.pause();
       }}>
       <i className={playing ? 'bi bi-pause-fill' : 'bi bi-play-fill'} aria-hidden="true" />
     </button>}
   </>;
+  return film === 'survey' ? content : <div className={styles.chapter} data-film={film}>{content}</div>;
 }

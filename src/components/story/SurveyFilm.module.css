@@ -45,3 +45,51 @@
   .toggle { top:134px; right:12px; }
 }
 @media print { .film, .toggle { display:none; } }
+
+/* The same borderless surface follows each chapter's introduction. */
+.chapter {
+  position:relative;
+  aspect-ratio:16/9;
+  min-width:0;
+  margin-inline:-12% -3%;
+  isolation:isolate;
+}
+.chapter .film {
+  inset:0;
+  transform:none;
+  width:100%;
+  height:100%;
+  mask-image:linear-gradient(90deg,transparent,#000 23%,#000 90%,transparent),
+    linear-gradient(180deg,transparent,#000 14%,#000 78%,transparent);
+  mask-composite:intersect;
+}
+.chapter[data-film="services"] .film,
+.chapter[data-film="process"] .film {
+  mask-image:linear-gradient(90deg,transparent,#000 20%,#000 82%,transparent),
+    linear-gradient(180deg,transparent,#000 11%,#000 89%,transparent);
+}
+.chapter .toggle {
+  inset:auto 4% 5% auto;
+  background:#07141baf;
+  border-color:#ffffff66;
+  font-size:18px;
+}
+.chapter .toggle:hover { background:#091319; }
+.chapter[data-film="contact"] { margin:-12px -2% -3%; }
+.chapter[data-film="contact"] .film {
+  mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent),
+    linear-gradient(180deg,transparent,#000 15%,#000 70%,transparent);
+}
+@media (max-width:980px) {
+  .chapter, .chapter[data-film="contact"] {
+    margin:0 auto;
+    width:100%;
+    max-width:700px;
+  }
+  .chapter .film {
+    mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent),
+      linear-gradient(180deg,transparent,#000 12%,#000 77%,transparent);
+  }
+  .chapter .toggle { right:2%; bottom:2%; }
+}
+@media print { .chapter { display:none; } }

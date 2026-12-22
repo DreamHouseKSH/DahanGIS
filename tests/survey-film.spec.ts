@@ -38,3 +38,21 @@ test('reduced motion starts with a poster and no video request', async ({ page }
   await page.getByRole('button', { name: '배경 영상 재생' }).click();
   await expect(video).toHaveAttribute('src', /survey-loop-.*\.mp4/);
 });
+
+test('chapter backgrounds only load as they enter view and stop when out of view', async ({ page, isMobile }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  const chapters = ['about', 'services', 'why', 'process', 'contact'];
+  await expect(page.locator('[data-film] video[src]')).toHaveCount(0);
+  let previous = page.locator('#start video');
+  for (const chapter of chapters) {
+    const film = page.locator(`#${chapter} [data-film="${chapter}"] video`);
+    await film.evaluate(v => v.scrollIntoView({ behavior: 'instant', block: 'center' }));
+    await expect(film).toHaveAttribute('src', `/media/${chapter}-loop-${isMobile ? 640 : 1280}.mp4`);
+    await expect(film).toHaveJSProperty('controls', false);
+    await expect(film).toHaveJSProperty('muted', true);
+    await expect(film).toHaveJSProperty('loop', true);
+    await expect(previous).toHaveJSProperty('paused', true);
+    previous = film;
+  }
+  await expect(page.locator('video')).toHaveCount(6);
+});
