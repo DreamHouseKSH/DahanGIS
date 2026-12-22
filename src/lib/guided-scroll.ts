@@ -62,7 +62,6 @@ export function createGuidedScroll(onChange: (state: ScrollState) => void): Guid
   function blocker(automatic: boolean, allowBoundary = false): string | null {
     if (document.hidden || !focused) return '화면을 벗어나 자동 스크롤을 멈췄습니다.';
     if (menuOpen || held) return '메뉴 또는 화면을 조작하는 동안 자동 스크롤을 멈췄습니다.';
-    if (document.querySelector('dialog[data-survey-film][open]')) return '홍보영상이 열린 동안 자동 스크롤을 멈췄습니다.';
     if (editable()) return '입력하는 동안 자동 스크롤을 멈췄습니다.';
     if (!allowBoundary && window.scrollY >= limit().top - 1) return endNotice();
     if (automatic && motion.matches) return '동작 줄이기 설정에서는 자동 시작과 반복 재생을 사용하지 않습니다.';
