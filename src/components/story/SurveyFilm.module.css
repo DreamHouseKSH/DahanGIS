@@ -75,7 +75,7 @@
   font-size:18px;
 }
 .chapter .toggle:hover { background:#091319; }
-.chapter[data-film="contact"] { margin:-12px -2% -3%; }
+.chapter[data-film="contact"] { margin:-12px -2% 0; }
 .chapter[data-film="contact"] .film {
   mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent),
     linear-gradient(180deg,transparent,#000 9%,#000 95%,transparent);
@@ -92,6 +92,8 @@
   }
   .chapter .toggle { right:2%; bottom:2%; }
 }
+/* Keep the map labels clear, including the lower corners on phones. */
+.chapter[data-film="contact"] .toggle { inset:calc(100% + 12px) auto auto 2%; }
 .detail { position:absolute; inset:0; }
 .detail .film {
   inset:0;
