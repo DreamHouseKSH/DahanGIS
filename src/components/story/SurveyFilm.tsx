@@ -18,7 +18,7 @@ const filmLabels = {
   services: '공간정보 레이어',
   why: '정사영상 검수',
   process: '작업 과정',
-  contact: 'GIFC타워 입체 약도',
+  contact: 'GIFC타워 3D 위치 안내',
 } as const;
 
 type Film = keyof typeof filmLabels;
