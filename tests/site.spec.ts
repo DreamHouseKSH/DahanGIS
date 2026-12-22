@@ -24,6 +24,13 @@ test('Kakao SDK is initialized again after leaving and revisiting contact', asyn
   const map = page.locator('#dg-kakao-map');
   await expect(map).toHaveAttribute('data-status', 'ready');
   await expect(map).toHaveAttribute('data-mock-map-count', '1');
+  const plan = page.locator('.dg-location-plan');
+  await expect(plan).toBeVisible();
+  await page.getByRole('button', { name: '카카오맵 보기' }).click();
+  await expect(map).toBeVisible();
+  await expect(plan).toBeHidden();
+  await page.getByRole('button', { name: '약도 보기' }).click();
+  await expect(plan).toBeVisible();
   await navigate(page, '서비스');
   await expect(page).toHaveURL(/\/services\/$/);
   await navigate(page, '문의');
@@ -38,6 +45,10 @@ test('SDK failure keeps an accessible external map fallback', async ({ page }) =
   await expect(page.locator('#dg-kakao-map')).toHaveAttribute('data-status', 'error');
   await expect(page.getByRole('link', { name: /카카오맵에서 열기/ })).toHaveAttribute('href', /^https:\/\/map\.kakao\.com\/link\/map\//);
   await expect(page.getByRole('status')).toContainText('지도를 불러오지 못했습니다.');
+  const plan = page.locator('.dg-location-plan');
+  await plan.scrollIntoViewIfNeeded();
+  await expect(plan).toBeVisible();
+  await expect(plan).toHaveJSProperty('naturalWidth', 640);
 });
 
 test('wizard enforces required steps and announces selected chips', async ({ page }) => {

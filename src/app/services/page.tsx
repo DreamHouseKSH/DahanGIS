@@ -1,3 +1,4 @@
+import SurveyFilm from '../../components/story/SurveyFilm';
 import Image from 'next/image';
 import Link from 'next/link';
 import { services } from '../../components/dahangis/data';
@@ -479,13 +480,13 @@ export default function ServicesPage() {
                 </div>
                 <div className="dg-service-visual-image">
                   <Image
-                    src={service.detailImage}
-                    width={900}
-                    height={1100}
+                    src={`/media/${service.id}-loop.webp`} unoptimized
+                    width={600}
+                    height={600}
                     alt={`${service.title} 상세 이미지`}
                     priority={index === 0}
-                    sizes="(max-width: 980px) 100vw, 42vw"
                   />
+                  <SurveyFilm film={service.id} />
                 </div>
                 <div className="dg-visual-tags">
                   {detail.visualTags.map((tag) => <span key={tag}>{tag}</span>)}

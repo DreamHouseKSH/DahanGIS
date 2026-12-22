@@ -934,7 +934,9 @@ html.dg-cursor-ready .dg-cursor-dot {
 }
 
 .dg-service-visual {
-  min-height: min(580px, 66vh);
+  width: 100%;
+  max-width: 620px;
+  justify-self: center;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -951,8 +953,7 @@ html.dg-cursor-ready .dg-cursor-dot {
 
 .dg-service-visual-image {
   position: relative;
-  flex: 1;
-  min-height: 360px;
+  aspect-ratio: 1;
   border: 1px solid var(--dg-line);
   border-radius: 10px;
   overflow: hidden;
@@ -1467,14 +1468,6 @@ html.dg-cursor-ready .dg-cursor-dot {
 
   .dg-detail-grid .dg-detail-image {
     order: -1;
-  }
-
-  .dg-service-visual {
-    min-height: auto;
-  }
-
-  .dg-service-visual-image {
-    min-height: 300px;
   }
 
   .dg-head-aside {

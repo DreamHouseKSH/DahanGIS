@@ -120,6 +120,10 @@ export default function Home() {
         <div className="story-contact-grid">
           <div>
             <SurveyFilm film="contact" />
+            <div className="story-map-caption">
+              <span>GIFC타워 · 3D 약도</span>
+              <a href="#directions">오시는 길 <Icon name="arrow-down" /></a>
+            </div>
             <h2 id="contact-title" data-story-target>이제,<br /><em>함께 완성할</em><br />차례입니다.</h2><p className="story-section-lead">정사영상 한 건부터 데이터 구축,<br />업무 도구 개발까지.<br />지금 필요한 일을 들려주세요.</p><p>구체적인 계획이 없어도 괜찮습니다.<br />보유 자료와 원하는 결과부터 함께 정리하겠습니다.</p><div className="story-contact-values"><span><Icon name="bounding-box" /> 정밀한 후처리</span><span><Icon name="layers" /> 목적에 맞는 데이터</span><span><Icon name="chat-square-text" /> 끝까지 소통</span></div><ContactChannels />
           </div>
           <div className="story-inquiry" data-autoscroll-stop><h3>프로젝트 문의</h3><ContactWizard /></div>

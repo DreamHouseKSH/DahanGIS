@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Script from 'next/script';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -21,6 +22,8 @@ type MapStatus = 'loading' | 'missing-key' | 'error' | 'ready';
 export default function KakaoMap() {
   const key = process.env.NEXT_PUBLIC_KAKAO_MAP_KEY?.trim();
   const [status, setStatus] = useState<MapStatus>(key ? 'loading' : 'missing-key');
+  const [interactive, setInteractive] = useState(false);
+  const showKakao = interactive && status === 'ready';
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<KakaoMapInstance | null>(null);
   const markerRef = useRef<KakaoMarker | null>(null);
@@ -59,18 +62,34 @@ export default function KakaoMap() {
   }, [status]);
 
   const message = {
-    loading: '지도를 불러오는 중입니다.',
-    'missing-key': '아래 링크에서 회사 위치를 확인해주세요.',
-    error: '지도를 불러오지 못했습니다. 아래 카카오맵 링크를 이용해주세요.',
+    loading: '',
+    'missing-key': '',
+    error: '카카오 지도를 불러오지 못했습니다. 약도로 위치를 확인하세요.',
     ready: '',
   }[status];
 
   return <>
     {key ? <Script id="dahangis-kakao-sdk" src={`https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(key)}&autoload=false`} strategy="afterInteractive" onReady={initializeMap} onError={() => setStatus('error')} /> : null}
-    <div className="dg-map-card">
+    <div id="directions" className="dg-map-card">
+      <div className="dg-map-heading">
+        <strong>오시는 길</strong>
+        {status === 'ready' && (
+          <button type="button" aria-controls="dg-kakao-map" onClick={() => setInteractive(!interactive)}>
+            {showKakao ? '약도 보기' : '카카오맵 보기'}
+          </button>
+        )}
+      </div>
       <div className="dg-map-stage">
-        <div ref={containerRef} id="dg-kakao-map" className="dg-kakao-map" aria-label="DahanGIS 위치 지도" data-status={status} />
-        {message ? <p className="dg-map-status" role="status">{message}</p> : null}
+        <Image className="dg-location-plan" src="/media/gifc-map.svg" unoptimized
+          width={640} height={460} alt="킨텍스역 2번 출구 북동쪽, 킨텍스로 240 GIFC타워에 위치한 다한지리정보"
+          aria-hidden={showKakao} />
+        <div ref={containerRef} id="dg-kakao-map" className="dg-kakao-map" aria-label="DahanGIS 위치 지도"
+          data-status={status} aria-hidden={!showKakao} />
+      </div>
+      {message && <span className="dg-sr-only" role="status">{message}</span>}
+      <div className="dg-map-credit">
+        지도 자료 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>
+        <span> · 약도와 입체 영상은 위치 안내용입니다.</span>
       </div>
       <div className="dg-address-chip">경기 고양시 일산서구 킨텍스로 240 · GIFC 2211호</div>
       <a className="dg-map-open" href={MAP_URL} target="_blank" rel="noopener noreferrer">카카오맵에서 열기 ↗</a>
