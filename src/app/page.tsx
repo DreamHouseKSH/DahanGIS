@@ -34,17 +34,17 @@ export default function Home() {
         <Image src={sceneImage('01-hero-bg.jpg')} alt="" fill priority sizes="100vw" className="story-hero-image" />
         <div className="story-tiles">{Array.from({ length: 12 }, (_, index) => <div key={index} style={{ '--tile-x': `${(index % 4) * 100 / 3}%`, '--tile-y': `${Math.floor(index / 4) * 50}%`, '--shift-x': `${((index % 3) - 1) * 26}px`, '--shift-y': `${(index % 2 ? 1 : -1) * 20}px`, '--rotation': `${(index % 3 - 1) * 2}deg` } as CSSProperties} />)}</div>
       </div>
+      <SurveyFilm />
       <div className="story-hero-shade" aria-hidden="true" />
       <div className="story-inner story-hero-copy">
         <Eyebrow number="01">DAHANGIS · SPATIAL INTELLIGENCE</Eyebrow>
         <h1 id="story-title" data-story-target>공간을 읽고,<br />가치를 <em>완성합니다.</em></h1>
         <p className="story-hero-lead">모든 일에 최선을.<br />정사영상에서 공간정보까지, 다한지리정보.</p>
-        <p className="story-hero-description">영상을 잇고, 데이터를 다듬고, 필요한 쓰임을 만듭니다.<br />작은 경계 하나부터 최종 결과물까지, 다한의 기준으로 완성합니다.</p>
+        <p className="story-hero-description">영상을 잇고, 데이터를 다듬고, 필요한 쓰임을 만듭니다. <br />작은 경계 하나부터 최종 결과물까지, 다한의 기준으로 완성합니다.</p>
         <div className="story-actions"><a className="story-button story-primary" href="#services">다한의 서비스 <Icon name="arrow-down-right" /></a><a className="story-button" href="#contact">프로젝트 문의 <Icon name="arrow-up-right" /></a></div>
-        <SurveyFilm />
         <a href="#about" className="story-scroll-cue"><Icon name="arrow-down" /><span>SCROLL TO EXPLORE<br /><small>스크롤로 만나는 다한의 이야기</small></span></a>
       </div>
-      <div className="story-hero-meta story-inner"><span>ORTHO / GIS / DATA</span><span>5 CAPABILITIES</span><span>고양 · 킨텍스</span><span>AI 생성 개념 이미지</span></div>
+      <div className="story-hero-meta story-inner"><span>ORTHO / GIS / DATA</span><span>5 CAPABILITIES</span><span>고양 · 킨텍스</span><span>AI로 재현한 항공사진측량</span></div>
     </section>
 
     <section id="about" className="story-section story-about" data-story-section aria-labelledby="about-title">

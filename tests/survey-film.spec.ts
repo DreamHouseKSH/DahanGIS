@@ -1,36 +1,40 @@
 import { expect, test } from '@playwright/test';
 import { isolateExternalServices } from './helpers';
 
-test('survey film loads on demand, suspends guided scrolling and releases playback on close', async ({ page }) => {
-  await isolateExternalServices(page);
-  await page.clock.install();
-  const media = '/media/aerial-survey.mp4';
-  const requests: string[] = [];
-  page.on('request', request => { if (request.url().endsWith(media)) requests.push(request.url()); });
+test.beforeEach(async ({ page }) => { await isolateExternalServices(page); });
+
+test('the hero plays silently in place and respects a manual pause', async ({ page, isMobile }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
-  const trigger = page.getByRole('link', { name: /홍보영상 재생/ });
-  await expect(trigger).toHaveAttribute('href', media);
-  expect(requests).toHaveLength(0);
-  const response = page.waitForResponse(r => r.url().endsWith(media));
-  await trigger.click();
-  const dialog = page.getByRole('dialog', { name: '항공사진측량' });
-  await expect(dialog).toBeVisible();
-  const video = dialog.locator('video');
-  expect((await response).headers()['content-type']).toBe('video/mp4');
-  // Some open-source Chromium builds omit H.264 and AAC.
-  if (await video.evaluate((v: HTMLVideoElement) => v.canPlayType('video/mp4; codecs="avc1.64001f, mp4a.40.2"'))) {
-    await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0);
-  }
-  const initial = await page.evaluate(() => scrollY);
-  await page.clock.fastForward(35_000);
-  await expect(page.locator('[data-auto-controls]')).toHaveAttribute('data-state', 'paused');
-  expect(await page.evaluate(() => scrollY)).toBe(initial);
-  await page.keyboard.press('Escape');
-  await expect(dialog).toBeHidden();
-  await expect(page.locator('video')).not.toHaveAttribute('src');
-  await expect(trigger).toBeFocused();
-  await expect(page.locator('[data-auto-controls]')).toHaveAttribute('data-state', 'waiting');
-  await trigger.click();
-  await dialog.getByRole('button', { name: '홍보영상 닫기' }).click();
-  await expect(dialog).toBeHidden();
+  const video = page.locator('#start video');
+  await expect(video).toBeVisible();
+  await expect(video).toHaveAttribute('src', '/media/survey-loop-' + (isMobile ? 640 : 1280) + '.mp4');
+  for (const prop of ['muted', 'loop', 'playsInline']) await expect(video).toHaveJSProperty(prop, true);
+  await expect(video).toHaveJSProperty('controls', false);
+  await expect(page.locator('#start dialog')).toHaveCount(0);
+  // The Chromium distribution on Linux may omit H.264 decoding.
+  if (!await video.evaluate((v: HTMLVideoElement) => v.canPlayType('video/mp4; codecs="avc1.64001f"'))) return;
+  const pause = page.getByRole('button', { name: '배경 영상 일시정지' });
+  await pause.click();
+  await expect(video).toHaveJSProperty('paused', true);
+  await page.locator('#services').scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollTo({top:0, behavior:'instant'}));
+  await page.getByRole('button', { name: '배경 영상 재생' }).click();
+  await expect(pause).toBeVisible();
+  await page.evaluate(() => window.scrollTo({top:document.body.scrollHeight, behavior:'instant'}));
+  await expect(video).toHaveJSProperty('paused', true);
+  await page.evaluate(() => window.scrollTo({top:0, behavior:'instant'}));
+  await expect(pause).toBeVisible();
+});
+
+test('reduced motion starts with a poster and no video request', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const media: string[] = [];
+  page.on('request', request => { if (request.url().endsWith('.mp4')) media.push(request.url()); });
+  await page.goto('/', { waitUntil: 'networkidle' });
+  const video = page.locator('#start video');
+  await expect(video).toHaveAttribute('poster', '/media/survey-loop.webp');
+  await expect(video).not.toHaveAttribute('src');
+  expect(media).toHaveLength(0);
+  await page.getByRole('button', { name: '배경 영상 재생' }).click();
+  await expect(video).toHaveAttribute('src', /survey-loop-.*\.mp4/);
 });
