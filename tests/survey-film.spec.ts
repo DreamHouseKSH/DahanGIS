@@ -54,5 +54,18 @@ test('chapter backgrounds only load as they enter view and stop when out of view
     await expect(previous).toHaveJSProperty('paused', true);
     previous = film;
   }
-  await expect(page.locator('video')).toHaveCount(6);
+  await expect(page.locator('video')).toHaveCount(11);
 });
+
+for (const path of ['/', '/services/']) {
+  test(`service films on ${path} load individually and play inline`, async ({ page, isMobile }) => {
+    await page.goto(path, { waitUntil: 'networkidle' });
+    for (const key of ['ortho', 'data', 'consult', 'software', 'edu']) {
+      const film = page.locator(`#${key} [data-film="${key}"] video`);
+      await film.evaluate(v => v.scrollIntoView({ behavior: 'instant', block: 'center' }));
+      await expect(film).toHaveAttribute('src', `/media/${key}-loop-${isMobile ? 640 : 960}.mp4`);
+      for (const prop of ['muted', 'loop', 'playsInline']) await expect(film).toHaveJSProperty(prop, true);
+      await expect(film).toHaveJSProperty('controls', false);
+    }
+  });
+}

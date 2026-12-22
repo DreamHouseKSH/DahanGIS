@@ -3,20 +3,29 @@
 import { useEffect, useRef, useState } from 'react';
 import styles from './SurveyFilm.module.css';
 
+const detailLabels = {
+  ortho: '드론 촬영과 정사영상 집성',
+  data: '건물 경계와 속성 구축',
+  consult: 'GIS 사업 계획 수립',
+  software: '공간 분석 대시보드',
+  edu: 'GIS 교육 실습 예시',
+} as const;
+
 const filmLabels = {
+  ...detailLabels,
   survey: '배경',
   about: '다한의 작업실',
   services: '공간정보 레이어',
   why: '정사영상 검수',
   process: '작업 과정',
-  contact: '연결되는 도시',
+  contact: 'GIFC타워 입체 약도',
 } as const;
 
 type Film = keyof typeof filmLabels;
 
 function play(video: HTMLVideoElement, film: Film) {
   if (!video.hasAttribute('src')) {
-    const width = window.matchMedia('(max-width: 640px)').matches ? 640 : 1280;
+    const width = window.matchMedia('(max-width: 640px)').matches ? 640 : film in detailLabels ? 960 : 1280;
     video.src = `/media/${film}-loop-${width}.mp4`;
   }
   video.muted = true;
@@ -81,5 +90,5 @@ export default function SurveyFilm({ film = 'survey' }: { film?: Film }) {
       <i className={playing ? 'bi bi-pause-fill' : 'bi bi-play-fill'} aria-hidden="true" />
     </button>}
   </>;
-  return film === 'survey' ? content : <div className={styles.chapter} data-film={film}>{content}</div>;
+  return film === 'survey' ? content : <div className={film in detailLabels ? styles.detail : styles.chapter} data-film={film}>{content}</div>;
 }
