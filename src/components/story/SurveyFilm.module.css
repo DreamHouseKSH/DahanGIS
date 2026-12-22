@@ -1,0 +1,44 @@
+.preview {
+  position:absolute; right:3%; top:43%; transform:translateY(-50%);
+  width:clamp(310px,29vw,480px); display:block; overflow:hidden;
+  border:1px solid #ffffff55; border-radius:16px; background:#091319;
+  box-shadow:0 14px 46px #02060955; text-decoration:none;
+}
+.preview img { width:100%; height:auto; display:block; transition:transform .4s; }
+.preview:hover img { transform:scale(1.045); }
+.caption {
+  position:absolute; inset:auto 0 0; padding:16% 6% 5%;
+  display:flex; align-items:center; gap:12px; color:#fff; font-weight:600;
+  font-size:16px; background:linear-gradient(transparent,#041018ef);
+}
+.caption i {
+  display:grid; place-items:center; width:40px; height:40px;
+  border-radius:50%; background:#e64837; color:white; font-size:23px;
+}
+.caption small { margin-left:auto; font:13px 'Geist Mono',monospace; }
+.modal {
+  width:min(1100px,94vw,calc((100dvh - 140px) * 16 / 9)); padding:0;
+  border:1px solid #ffffff30; border-radius:14px; background:#0c191f; color:#fff;
+  margin:auto; max-height:96dvh; overscroll-behavior:contain;
+}
+.modal::backdrop { background:#02080de8; }
+:global(html):has(.modal[open]) { overflow:hidden; }
+.modal video { display:block; width:100%; aspect-ratio:16/9; background:black; }
+.bar { display:flex; justify-content:space-between; align-items:center; padding:4px 8px 4px 20px; }
+.bar button { width:44px; height:44px; color:inherit; background:transparent; border:0; font-size:19px; }
+.note { padding:14px 20px; font-size:13px; line-height:1.55; color:#c8d2d7; }
+.note a { color:white; }
+.preview:focus-visible, .bar button:focus-visible { outline:3px solid white; outline-offset:3px; }
+@media (max-width:1100px) {
+  .preview {
+    position:relative; top:auto; right:auto; transform:none; width:min(100%,355px);
+    margin-top:20px; display:flex; border-radius:10px; background:#091319bf;
+  }
+  .preview img { width:33%; object-fit:cover; }
+  .caption { position:static; flex:1; padding:10px 13px; gap:8px; font-size:14px; background:none; }
+  .caption i { width:30px; height:30px; font-size:18px; }
+  .caption small { font-size:11px; }
+}
+@media (max-width:360px) { .caption { font-size:12px; padding:8px; } }
+@media (prefers-reduced-motion:reduce) { .preview:hover img { transform:none; } }
+@media print { .preview, .modal { display:none; } }

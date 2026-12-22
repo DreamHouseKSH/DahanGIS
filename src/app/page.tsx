@@ -2,6 +2,7 @@ import { Children, isValidElement, type CSSProperties } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import ServicesPage from './services/page';
+import SurveyFilm from '../components/story/SurveyFilm';
 import StoryControls from '../components/story/StoryControls';
 import { pillars, standards, workflow, sceneImage } from '../components/story/content';
 import ContactWizard from '../components/dahangis/ContactWizard';
@@ -40,6 +41,7 @@ export default function Home() {
         <p className="story-hero-lead">모든 일에 최선을.<br />정사영상에서 공간정보까지, 다한지리정보.</p>
         <p className="story-hero-description">영상을 잇고, 데이터를 다듬고, 필요한 쓰임을 만듭니다.<br />작은 경계 하나부터 최종 결과물까지, 다한의 기준으로 완성합니다.</p>
         <div className="story-actions"><a className="story-button story-primary" href="#services">다한의 서비스 <Icon name="arrow-down-right" /></a><a className="story-button" href="#contact">프로젝트 문의 <Icon name="arrow-up-right" /></a></div>
+        <SurveyFilm />
         <a href="#about" className="story-scroll-cue"><Icon name="arrow-down" /><span>SCROLL TO EXPLORE<br /><small>스크롤로 만나는 다한의 이야기</small></span></a>
       </div>
       <div className="story-hero-meta story-inner"><span>ORTHO / GIS / DATA</span><span>5 CAPABILITIES</span><span>고양 · 킨텍스</span><span>AI 생성 개념 이미지</span></div>
