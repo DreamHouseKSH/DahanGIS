@@ -32,7 +32,7 @@ npm run lint
 npm run build
 npm run typecheck
 npx playwright install chromium
-npm test
+npm test  # 영상 재생 검사(film-playback)는 CI에서만 실행
 npm run preview
 # http://127.0.0.1:4173
 ```

@@ -1,5 +1,11 @@
 import { defineConfig, devices } from '@playwright/test';
 
+// Film playback needs H.264, which only branded Chrome includes. These projects run in CI only:
+// on macOS, Chrome leaves its updater holding the output pipes and Playwright never exits.
+const playback = '**/film-playback.spec.ts';
+const desktop = { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 1000 } };
+const mobile = devices['Pixel 7'];
+
 export default defineConfig({
   testDir: './tests',
   fullyParallel: true,
@@ -16,8 +22,12 @@ export default defineConfig({
     actionTimeout: 10000,
   },
   projects: [
-    { name: 'desktop-chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 1000 } } },
-    { name: 'mobile-chromium', use: { ...devices['Pixel 7'] } },
+    { name: 'desktop-chromium', testIgnore: playback, use: desktop },
+    { name: 'mobile-chromium', testIgnore: playback, use: mobile },
+    ...(process.env.CI ? [
+      { name: 'desktop-chrome', testMatch: playback, use: { ...desktop, channel: 'chrome' } },
+      { name: 'mobile-chrome', testMatch: playback, use: { ...mobile, channel: 'chrome' } },
+    ] : []),
   ],
   webServer: {
     command: 'npm run preview',

@@ -41,7 +41,7 @@ jobs:
         id: build
         run: npm run build
       - run: npm run typecheck
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium chrome
       - run: npm test
       - name: Confirm dependency lockfile was not changed by validation
         run: git diff --exit-code -- package.json package-lock.json
